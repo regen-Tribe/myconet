@@ -4,6 +4,54 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.155.1',
+    date: '2026-11-29',
+    title: 'The migration check catches two files with the same number',
+    items: ['Updates check that no two database changes share a number, so none is skipped by mistake.'],
+  },
+  {
+    version: 'v4.155.0',
+    date: '2026-11-29',
+    title: 'Stays, member tiers and who sees each part of a profile (communities that turn them on)',
+    items: ['Nothing changes unless your community turns these on.', 'Stays (a new module, M20): book a stay from a public link with no account, place first and then the dates, and follow it on a private page; the team runs every request in Admin › People (a CRM with one next action per person) and every bed in Admin › Bookings (a calendar by bed); Finish booking takes the agreements, the deposit and "I paid"; emails for the guest and the team.', 'Member tiers: who is on site now, extended community, guest or explorer, read from stays and room bookings and corrected by the team.', 'Each person chooses who sees each part of their profile, with an eye on every Edit profile tab.', 'Stay with us, Join the portal and Your stay show as buttons on the Welcome, the Dashboard and the menu once Stays is on.'],
+  },
+  {
+    version: 'v4.154.1',
+    date: '2026-11-28',
+    title: 'Rename a bigger task, and change its description',
+    items: ['A bigger task\'s Settings panel (on its own page) now has its Name and Description, so you can rename it or change what it\'s about. Before, a bigger task\'s name couldn\'t be changed anywhere.'],
+  },
+  {
+    version: 'v4.154.0',
+    date: '2026-11-28',
+    title: 'Add a meeting from a transcript you already have',
+    items: ['Meetings › Add meeting now takes a recording or a transcript. Paste the transcript (or load a text file) and the meeting is in Meetings straight away; the assistant drafts its tasks within a couple of minutes, with no transcription step.', 'Meetings can only be added through the portal\'s own Add meeting page and the Fireflies connection.'],
+  },
+  {
+    version: 'v4.153.0',
+    date: '2026-11-28',
+    title: 'High priority stands out on the board; Change a task\'s priority right on its card',
+    items: ['Cards marked High priority now stand out on the board and on a task\'s page, with a warm yellow tint, an outline and a solid "High" badge. In the List they get a tinted row.', 'If you can edit a task, its card on the board (and on a bigger task\'s page) has a priority menu: No priority, Low, Medium or High. Pick one and it saves straight away, without opening the task.'],
+  },
+  {
+    version: 'v4.152.3',
+    date: '2026-11-28',
+    title: 'The board shows five columns, and scrolls sideways for the rest',
+    items: ['On a computer, the Operations board shows five columns at a time, wider and easier to read. Scroll sideways (trackpad, shift + mouse wheel, or the scroll bar) to reach the others; it settles on whole columns. Phones still show one column at a time.'],
+  },
+  {
+    version: 'v4.152.2',
+    date: '2026-11-28',
+    title: 'High priority stands out on the board',
+    items: ['Cards marked High priority now stand out on the board and on a task\'s page, with a warm yellow tint, an outline and a solid "High" badge. In the List they get a tinted row.'],
+  },
+  {
+    version: 'v4.152.1',
+    date: '2026-11-28',
+    title: 'Idea subtasks show as tasks on a task\'s page',
+    items: ['On a bigger task\'s page, a subtask in the Ideas column now shows as a subtask you can open, not as an empty "Community member · Offers · Wants" card.'],
+  },
+  {
     version: 'v4.152.0',
     date: '2026-11-28',
     title: 'Joining at once, in six short screens (communities that turn it on)',

@@ -5,6 +5,111 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.155.1 — 2026-11-29 — The migration check catches two files with the same number
+
+Two branches each added a core migration numbered `20270110000000` (Stays' lead stage and Profile visibility, on
+Protopia, 2026-11-28). `migrations:check` and the deploy check only compared core against a community's files, so
+they didn't see it; merged, `supabase db push` would have applied one and skipped the other without a word.
+`web/scripts/migration-check.mjs` (`checkMigrationFiles`) now also refuses two files with one number in the same
+folder (`supabase/migrations/` or `instance/migrations/`). `npm run migrations:check` and every deploy stop on it.
+`supabase/migrations/README.md` says so. No migration; no files renamed (Profile visibility's file was already
+renumbered `20270111000000` on its branch; Protopia's database has `20270110000000` as `stays_lead`).
+
+## v4.155.0 — 2026-11-29 — Stays, member tiers and who sees each part of a profile (communities that turn them on)
+
+From the Protopia community repo (protopia-community/myconet-protopia), where these were built behind switches as
+core exceptions between 26 and 29 Nov 2026 (Sonia; Protopia first). Sent together so the Core drift check is green
+again and core releases stop conflicting with Protopia. Every part is **off by default**:
+
+- **Stays (M20, `web/src/modules/m20-stays/`, README is the spec):** on only with `"stays": { "requests": true }` in
+  `instance/config.jsonc`; otherwise its pages answer 404 and nothing in the menu mentions it. Public booking link
+  (`/book`, Cloudflare Turnstile), a private link per request (`/stay/<token>`, inside the portal's menu when signed in), Admin › **People** (applications to
+  review, contacts as a grid with a side panel, Pipeline, Payments, Log, Months, Roles) and Admin › **Bookings**
+  (Calendar by bed, Arriving & leaving, Work-trade, Manage places), the stay page in sections, Finish booking
+  (agreements read from the second brain with a saved copy, deposit, "I paid", "You're coming!"), work-trade pricing
+  (`stays.food`) and a Work-trade list (Here now · Coming · Asking, hours set in the list), payments found by the
+  guest's full name in the reference as well as by the stay's code, a Calendar that scrolls sideways over three
+  months, shared rooms, a stay and its bed kept in step, team emails (to one shared inbox with
+  `stays.teamEmail`), a morning job (`POST /api/stays/daily`, `STAYS_DAILY_SECRET`) and an optional Wise payments
+  reader (`payments-reader/`, `STAYS_PAYMENTS_SECRET`). New settings: `stays.requests`, `meetLink`, `deposit`,
+  `holdDays`, `wise.details`, `agreements`, `turnstileSiteKey`, `email`, `teamEmail`, `food`, `sheetName`
+  (`instance.example/config.jsonc`). Secrets: `TURNSTILE_SECRET_KEY`, `STAYS_SMTP_PASSWORD`, `STAYS_DAILY_SECRET`,
+  `STAYS_PAYMENTS_SECRET`. The reference prefix lives in the database (`stay_settings.ref_prefix`, default `STAY`).
+- **Member tiers:** `"tiers": true` and `community_settings.member_tiers = true` (`core/lib/tiers.ts`,
+  `core/components/tiers/`). A room confirmed in Bookings makes a stay only with tiers on.
+- **Profile visibility:** `"sectionVisibility": true` and `community_settings.section_visibility = true`
+  (`core/lib/public-profile.ts`, `m01-network/SectionEye.tsx`).
+- With Stays on, `/admin/users` and `/admin/permissions` open People › Roles; Admin is Bookings, then People.
+
+**Migrations (13, core numbers):** `20270104000000_stays` to `20270116000000_stays_agreement_copies`, plus
+`20270108000000_member_tiers` and `20270111000000_profile_visibility`. They add tables, functions, two storage
+buckets (`stay-payments`, `stay-photos`) and two `community_settings` columns that default to false; nothing runs for a community that never
+switches them on. Database boundary tests in `supabase/tests/` (`run.sh`).
+
+## v4.154.1 — 2026-11-28 — Rename a bigger task, and change its description
+
+Oscar: "i am not able to edit the name of tasks" (Protopia, a project's page). `ProjectDetailClient` (M07): the project
+Settings panel saved status, deadline, circle, subcircle and "open for offers", never `title` or `description`, and no
+other screen changed them. It now has Name (required, up to 300 characters) and Description, saved with the rest, by the
+same people (`projectEditBlock`; the database checks again). Checked on RTRN as a circle lead in a rolled-back
+transaction: the update is allowed. No migration.
+
+## v4.154.0 — 2026-11-28 — Add a meeting from a transcript you already have
+
+Sonia, 28 Nov, after the code review: "anybody that has access to the meetings module should be able to add a meeting"
+and "we should add an option to add ready transcripts - not only audio - which wouldn't go to fireflies - it would go to
+meetings log right away".
+- **The hole** (review `docs/review/SUMMARY.md` row 1): `meeting_transcripts_insert` let any signed-in account
+  (explorers too) insert a row with any fields: `status 'done'`, a circle, a made-up transcript. The sweep then ran the
+  agent on it with the service role: draft tasks on the board, a second-brain note, an email to the leads. Nothing in
+  the app inserted that way (every meeting comes through a server route), so migration
+  `supabase/migrations/20270113000000_meetings_added_by_server.sql` drops the policy. Proven on a local Postgres:
+  `supabase/tests/meetings-boundary.sql`, 8 checks (visitor, explorer, member and admin can't insert; the server adds a
+  recording and a transcript; members read them, explorers don't). Without the migration, 3 of them fail.
+- **Who may add**: the same people who see Meetings (joining members and above), now in one place for both ways
+  (`m18-meetings/lib/new-meeting.ts › meetingAdder, meetingFields`); `/api/meetings/upload` uses it too.
+- **A transcript** (`/api/meetings/transcript`): title, who was there, an optional day (kept at noon UTC, so it's the
+  same day in every time zone), circle and Circle only like a recording, and the text (50 to 400,000 characters).
+  Saved as `status: done`, `source: app_transcript`; the sweep runs the pipeline on it within 2 minutes.
+- **The page** (`UploadForm.tsx`, "Add a meeting"): "A recording" | "A transcript" at the top; the transcript has a box
+  to paste into and a file picker (.txt, .md, .vtt, .srt, read in the browser, 5 MB at most); after adding, it opens the
+  meeting. The Meetings list's button is **Add meeting**.
+- Migration: `20270113000000_meetings_added_by_server.sql` (drops one policy; safe to re-run).
+
+## v4.153.0 — 2026-11-28 — High priority stands out on the board; Change a task's priority right on its card
+
+**High priority stands out on the board.** Oscar: "for cards that are labled high priority plz make it stand out more". High was a small yellow badge (the same as
+"late"). Kept in the attention colour — red is Declined only (decision #34): `PriorityBadge` marks High with `.prio-high`;
+`ops-v4.css` gives any `.ops-card` holding one a yellow tint and a 1.5px outline (beside a task card's circle bar), fills
+the badge in the attention ink, and tints a List row holding one. No migration.
+
+**Change a task's priority right on its card.** Oscar: "we should be able to edit the prioity dircetly on the task card as a drop down". `PriorityPicker` (M07,
+`Priority.tsx`): for those who may edit the task (the card's `canMove` on the board, `canManage` on a project's page), a
+select dressed as the priority badge, saved at once to `deliverables.priority` (the database checks who may; a draft is
+confirmed, `edit_confirms_draft`); clicks and drags on it don't open or move the card. Others still see the badge. High
+keeps the `.prio-high` look (filled badge, tinted card). No migration.
+
+## v4.152.3 — 2026-11-28 — The board shows five columns, and scrolls sideways for the rest
+
+Oscar: "on the operations board, lets be able to see 5 collumns. and scroll left or right to see the other collumns".
+The board fitted every column (Later, Ideas, To do, In progress, Review, Paused, Done) into the page width. `ops-v4.css`
+(M07), computers only: each column is a fifth of the board (never under 150px), the rest scroll sideways with
+`scroll-snap` to whole columns. Phones keep one column at a time. No migration.
+
+## v4.152.2 — 2026-11-28 — High priority stands out on the board
+
+Oscar: "for cards that are labled high priority plz make it stand out more". High was a small yellow badge (the same as
+"late"). Kept in the attention colour — red is Declined only (decision #34): `PriorityBadge` marks High with `.prio-high`;
+`ops-v4.css` gives any `.ops-card` holding one a yellow tint and a 1.5px outline (beside a task card's circle bar), fills
+the badge in the attention ink, and tints a List row holding one. No migration.
+
+## v4.152.1 — 2026-11-28 — Idea subtasks show as tasks on a task's page
+
+Oscar found an empty "Community member · Offers: · Wants:" card in the Ideas column of a project's page (Protopia,
+"Water-system improvements and testing"). The column holds offers to help (`collaboration_agreements`) and, since
+v4.122.0, subtasks with status `pending` (Ideas), but it drew every card as an offer. `ProjectDetailClient` (M07): offers
+draw as offer cards, Idea subtasks as subtask cards (open, drag, watch, as in the other columns). No migration.
+
 ## v4.152.0 — 2026-11-28 — Joining at once, in six short screens (communities that turn it on)
 
 Sonia, 28 Nov 2026 ("ok, build it - remember that onboarding and wizard should be mobile optimized and vp size - do not
