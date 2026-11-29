@@ -5,6 +5,117 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.158.1 — 2026-11-29 — One word per idea on every screen
+
+Sonia, 28 Nov 2026: "review the lexicon and make sure each word / term we are using is uniform in all places". From a
+read-only audit of every screen against LEXICON.md (Protopia's Stays words went in that community's PR).
+
+- **The portal's name**: the menu's brand reads "{community} Portal" (was "on MyCoNet"), the footer, the browser tab
+  title, sign-in and new password, Home's hero and "This is the {community} Portal, your way in", the landing page's
+  lead, Events (the Google calendar sync), Meetings' notes email, the second brain's notes ("saved by the portal's
+  assistant"; a circle's README says "In the portal"). Someone with only a name on a task is "not on the portal yet".
+  The landing page's framework credit keeps MyCoNet.
+- **Joining**: "a steward" reads a join application everywhere (Home and the menu said "a circle lead"; Join said "the
+  community team"); the application reads Sent, then In review (was Under review / Reviewing).
+- **The assistant**, never "the agent", in the Do errors.
+- **Members**: "Who they are and what they offer" (was "Who's here", which isn't true for people away); the demo
+  screens say Members, not Residents.
+- **Agreements**: an offer waiting for an answer reads **Proposed** everywhere (was Pending, Pending review, Under review).
+- LEXICON.md: those rows say so; a cell pasted into the profile tabs row is removed.
+- Left for after #193 (it edits these files): AppTopBar's brand, DecisionList, TaskModal, ProjectDetailClient.
+
+## v4.158.0 — 2026-11-29 — Stays: extra charges for food, laundry and more, counted in what's still to pay
+
+Sonia: "we need a way to track food payments if they are not included in price." Until now only the free-text deal
+note could say it, and `stay_payments.kind` is deposit / balance / full.
+- **Migration `20270117000000_stay_charges.sql`** (each community applies it; live on Protopia since 29 Nov): `public.stay_charges` (stay, kind food / laundry /
+  other, amount > 0, currency, note, who added it). The team reads (admins and the hospitality lead), admins add and
+  remove (as payments); a trigger writes every add and removal into the stay's log. Safe to run again.
+- **The smallest shape:** a charge is what's owed; money for it comes in as an ordinary payment (Record and check,
+  "I paid", Wise) and is checked as now. There's no paid flag on a charge and no new payment kind: Still to pay is the
+  total plus charges, less checked payments (`lib/deal.ts › balanceDue`). Deposit paid / Fully paid still follow the
+  stay's total alone, so a food charge never moves a stay back.
+- **Where it counts:** the stay page (Extras line, Still to pay), People › Contacts (Balance due, To be paid) and its side panel,
+  Bookings › Arriving & leaving (to collect / still to pay), the guest's private page (Pay the rest, "with $140 for food"), the 14-day balance reminder and Send their link again.
+- **Deal and payment › Extra charges** (admins): the list with Remove, then Add a charge: food presets at
+  `stays.food.perDay` (Protopia: $20 a day, so a day, a week $140, the whole stay), or kind, amount and note.
+- **Food charges replace work-trade's automatic food** (Sonia: "food charges replace the auto food"). Before a deal
+  total, the work-trade price counts a work-trader's food in To be paid; once a stay has a food charge, that automatic food drops out
+  (a dorm bed leaves nothing, a nicer place leaves the difference) and the charges say what the food is. The stay page
+  and side panel say "food is in the extra charges instead". With a total set, the total plus charges is what's owed.
+- Until the migration is applied the reads find no table and every page works as before (no charges).
+
+## v4.157.0 — 2026-11-29 — Every circle field shows the circles' seals
+
+Sonia, reviewing the Operations board (28 Nov): "circles anywhere should show up with our custom icons". The task
+windows got a circle list with seals in the board review; the other circle fields were still plain selects (with
+emoji) or chip rows. Decision #134.
+
+- **`CirclePicker`** is a shared v4 part now (`web/src/core/components/v4/CirclePicker.tsx`, `circle-picker.css`,
+  on `/design`): a field with the chosen circle's seal, a list of every circle with its seal, keyboard arrows,
+  Home/End, Enter, Escape. `size="sm"` is a compact pill for table rows and toolbars. The list sits on `<body>`, so
+  tables and scrolling windows never cut it, and opens upward when there's more room. `isAllowed` keeps a circle
+  visible but greyed (the map: only the circles you lead). Same values as the old selects ('' or the slug).
+  `modules/m07-ops/CirclePicker.tsx` re-exports it.
+- Used in: the List's Circle column (`DeliverablesTab`, which also shows seals instead of emoji when you can't
+  edit), quick edit (`TaskQuickEdit`), **+ Task** (`NewTaskModal`, a circle still required), a task's settings
+  (`ProjectDetailClient`, its circle chips; the lead/admin checks unchanged), meeting upload (`UploadForm`, "Let
+  the assistant choose") and a meeting's review (`MeetingDetail`, both looks), the Calendar's circle list without
+  v4 (`EventsClient`), a new event (`EventFormModal`, its chips) and a place on the map (`PlaceFormModal`, its
+  chips; "None" for admins only).
+- A suggestion's **Put it in** (`DecisionList`) mixes circles, subcircles and tasks, so it's the v4 `ComboBox`
+  with each circle's seal and a search.
+- Operations' board filter was already `CircleFilter` with seals; unchanged.
+
+No migration.
+
+## v4.156.0 — 2026-11-29 — Operations board review: a window for every task, focus mode, tags, avatars and who added it
+
+Protopia's Operations board review, 28 Nov (Sonia with Alex and Alban). M07; builds on Oscar's five-column board
+(v4.152.3), priority on the card (v4.153.0) and filters in the address (v4.147.0), which stay as they are.
+
+- **The card moves at once.** The board kept its own copy of the tasks and never took fresh rows from the server, so a
+  status changed in the Drafts panel's task window or the List left the card in its old column until a reload.
+  `OpsClient` now takes fresh rows after `router.refresh()`, and `TaskModal` announces every save and delete on the
+  page (`emitTaskChange` / `onTaskChange`), so every list showing the task updates straight away. The List tab reads
+  the board's copy too, and a change made in the List or in the Drafts panel's rows (`TaskQuickEdit`) is announced the
+  same way.
+- **One way to open a task** (Sonia: "a popup initially and then option to open full page (like asana)"). A task with
+  subtasks opened as a page and a task without them as a window. Its card now opens `ProjectModal` over the board: name,
+  status, lead, deadline, circle and subcircle, tags, description, "Added by", and its subtasks at the bottom (open one in
+  its window, tick it done, add one), with **Open full page** for offers, updates and events. ⌘/Ctrl-click still opens
+  the page. A subtask's window has **Open full page** too (its task's page with the subtask open). Same edit rule as the
+  task page (`projectEditBlock`; the database checks again); read-only for others.
+- **Focus mode**: a **Focus** button beside Filter (`?focus=1`) shows only To do · In progress · Review · Done, sharing
+  the width (`.ops4-board--focus`). Off by default; the five-column scrolling board is unchanged.
+- **Tags**: `tags text[]` on `deliverables` and `projects` (at most 10, 1–30 characters each, GIN indexes), migration
+  `20270115000000_task_tags.sql`. `TagPicker` in the task window, the new window and the task page's settings: type one,
+  or pick one already used on the board (Shopping list and Research are offered before there are any). Pills in delicate tints (one per tag name) on the
+  cards and the window's subtask rows; an **All tags** filter on the board (`?tag=`), counted on the phone's Filter button.
+- **Filters after a task's page.** The top bar's back arrow went back through the browser only when it knew the last page;
+  after a fresh load, or opening the same task twice, it went to plain `/operations`. The board now remembers its address
+  with filters for the tab (`core/lib/section-return.ts`: `rememberSectionUrl`, `sectionUrl`), used by the arrow's
+  fallback (`AppTopBar`) and the task page's "← Operations". Choosing All subtasks no longer replaces Next's history
+  state with null.
+- **Assigned to** (`PersonPicker`): a list with round avatars (photo, or initials; a photo that doesn't load shows the
+  initials), full names, "Me", a search box, and "Type a name…" as before. `loadTaskOptions` reads `avatar_url`.
+- **Circle** (`CirclePicker`): the task window and the new window choose a circle from a list with each circle's seal,
+  in the people picker's look (a native select can't show them). Other circle dropdowns (List, Drafts panel, meetings,
+  events, map) are a follow-up.
+- **Added by**: the task window and the new window say who added the task: a member (from `created_by`), or "the
+  assistant, from a meeting" (`source`). A task just added in the window shows it at once (the database fills `created_by`). Signed-in people only, like
+  assignees (decision #73).
+- `LEXICON.md`: tag, focus mode, added by, Open full page.
+- Second brain: tags and who added a task are task fields; when tasks reach the second brain they belong in its front
+  matter. Only meetings are written today, so that's a follow-up.
+
+A window only writes `tags` when it loaded them or tags were added, so a list that didn't read them can never clear
+them.
+
+Migration: `20270115000000_task_tags.sql` (adds two columns, a check function, two constraints, two indexes; safe to
+re-run). **Apply before deploying**: the board reads `tags`. Checked on a local Postgres 17: re-run, a valid save, and
+the three rejected cases (a blank tag, over 30 characters, over 10 tags).
+
 ## v4.155.2 — 2026-11-29 — Dropdown arrows stay inside their frame
 
 Alban (28 Nov, on the meeting review's Circle and Subcircle pickers): the arrow is cut off at the right edge, "it's
