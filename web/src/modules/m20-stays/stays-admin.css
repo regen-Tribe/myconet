@@ -18,8 +18,8 @@
 .sty-charge-form .sty-row { margin-top: 0; }
 .sty-group { margin-bottom: 22px; }
 .sty-today { display: block; }
-/* Bookings › Arriving & leaving (decision #125): a row per stay; the whole row opens the stay page (the name's link
-   covers it), WhatsApp sits above that link so it opens on its own */
+/* Bookings › Arriving & leaving (decision #125): a row per stay; the whole row opens the person's side panel (the
+   name's button covers it), Arrived and WhatsApp sit above it so each works on its own */
 .cg-list { list-style: none; margin: 0; padding: 6px; background: var(--surface, #fff); border-radius: 20px; box-shadow: 0 0 0 1px var(--rule-soft, rgba(17,19,23,.10)); }
 .cg-row { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 10px; border-radius: 12px; }
 .cg-row + .cg-row { box-shadow: 0 -1px 0 var(--rule-soft, rgba(17,19,23,.10)); }
@@ -36,14 +36,30 @@
 .cg-meta b { color: var(--ink); font-weight: 600; }
 .cg-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .cg-food { display: contents; }
-.cg-wa { position: relative; z-index: 1; flex: none; align-self: center; }
+button.cg-open { background: none; border: 0; padding: 0; margin: 0; font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; color: inherit; }
+/* Arrived and WhatsApp sit above the row's cover, so each works on its own */
+.cg-acts { position: relative; z-index: 1; flex: none; align-self: center; display: flex; gap: 6px; align-items: center; }
+.cg-wa { flex: none; }
+.cg-row--late .cg-day small { color: var(--red-ink, #a3321f); font-weight: 600; }
 /* On a phone WhatsApp is a round icon button, so the room and nights keep the width */
 @media (max-width: 639px) {
   .cg-row { gap: 8px; padding: 12px 4px; }
   .cg-day { width: 58px; }
-  .cg-wa { width: 44px; height: 44px; padding: 0; justify-content: center; align-self: flex-start; }
+  .cg-acts { align-self: flex-start; }
+  .cg-wa { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .cg-arrived { height: 44px; }
   .cg-wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Room under the last row, so the floating assistant button never sits on its WhatsApp button */
+  .sty-today { padding-bottom: 84px; }
+  /* Left of the assistant button, above the tab bar */
+  .cg-undo { left: 16px; transform: none; max-width: calc(100vw - 104px); }
+  [data-design="v4"] .cg-undo { bottom: calc(16px + var(--tabbar-h, 0px)); }
 }
+/* After Arrived: a few seconds to take it back */
+.cg-undo { display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; }
+.cg-undo b { font-weight: 700; }
+.cg-undo__btn { background: none; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 700; color: #fff; text-decoration: underline; cursor: pointer; }
+.cg-undo__btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 .sty-late { color: var(--red-ink, #a3321f) !important; }
 .sty-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 
@@ -174,3 +190,6 @@
 .sty-sig { display: grid; gap: 2px; justify-items: start; }
 .sty-sig img { display: block; width: 100%; max-width: 220px; height: auto; background: #fff; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--rule-soft, rgba(17,19,23,.08)); }
 .sty-sig small { font-size: 12px; color: var(--ink-3); }
+
+/* On a phone the menu spans the actions row, so a long status line (Not arrived yet …) never runs off the screen */
+@media (max-width: 639px) { .sty-actions { position: relative; } .sty-more { position: static; } .sty-more__menu { left: 0; right: 0; min-width: 0; } .sty-more__menu .v4-select { width: 100%; min-width: 0; } }

@@ -5,6 +5,103 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.161.2 — 2026-11-29 — Arrived can be undone, and the on-site numbers explain themselves
+
+From the re-test of v4.160.0 (booking flow and CRM test pass, 29 Nov).
+
+- **Arrived** (`ComingGoingList.tsx`) was one tap on a phone with no quick way back. Now an
+  **Undo** toast shows for 8 seconds (back to the status it had, only if the stay is still On site), and the stay
+  page's More names the way back **Not arrived yet (back to …)**: the status before On site from the stay's log (Ready to arrive
+  if the log doesn't say). Both moves are logged by the stage trigger. Arrived shows for admins only: the database
+  lets only them move a booked stay (`private.stays_guard`).
+- **Arriving & leaving's tab** said 8 while the lists said 4 + 5: one person arrives and leaves within the week. The
+  tab counts people once (`comingGoingCount`, companions included, as the list headings), both rows of such a person
+  carry "Leaves Fri 4 Dec" / "Arrives Mon 30 Nov", and a line under the lists says why the tab is smaller.
+- **On site now 11 against People's On site 9**: the dashboard (`private.on_site_now`) counts by dates (a booked
+  stay whose nights cover today, companions too, plus the team's "Marked on site"); People's chip counts stays whose
+  status is On site. Here: one guest arriving today not marked arrived yet, and one person marked on site whose stay
+  starts tomorrow. People now says so under its status chips, naming them (`onSiteByDates` in `status-ui.ts`), and
+  also who is On site but no longer counted by dates (last night passed, marked away).
+- Manage places › **Map** (and the old list) sorts names numerically.
+- Phones: room under Arriving & leaving for the floating assistant button; the stay page's More menu spans the
+  actions row instead of running off the screen's edge.
+
+Decision #138. No migration.
+
+## v4.161.1 — 2026-11-29 — Agreements' filters use the same words as the cards
+
+Found while checking v4.158.1 (#194, one word per idea) live: the cards on Agreements' admin page said Proposed and
+Declined, but the filter tabs above them still read "Pending" and "Rejected" (built from the database values).
+The tabs and the empty message now take their words from the same status list (`STATUS_META` in
+`m06-agreements/AgreementsAdminClient.tsx`), as LEXICON's **agreement** and **Accept / Decline** rows say. The chosen tab was white text on white: v4's rule that paints
+every button bordered with `var(--rule)` as a surface (`globals.css`, `!important`) also caught it, so the chosen tab now
+has a dark border of its own. No migration.
+
+## v4.161.0 — 2026-11-29 — Stays: guests sign their agreements, daily jobs run on their own; Edit profile with an eye on every tab
+
+From the Protopia community repo (Protopia PRs #285, #289, #294, #297, #301; 29 Nov 2026, Sonia), behind the same
+switches as v4.155.0, **off by default**:
+
+- **Signatures (#297):** Finish booking's agreement step needs the full name and a drawn signature
+  (`m20-stays/book/SignatureBox.tsx`, `api/stays/link/[token]/finish`); the stay's page shows it. Migration
+  `20270118000000_stay_signatures.sql`: columns on the agreement record and a private bucket, used only by Stays.
+- **Daily jobs on a timer (#301):** `"stays": { "dailyHour": 6 }` (community time) makes the build point wrangler's
+  `main` at `web/worker.ts`, which adds `scheduled` to OpenNext's handler and an hourly Cron Trigger; the job runs at
+  that hour and calls `POST /api/stays/daily` with `STAYS_DAILY_SECRET`. Without `dailyHour` (or with Stays off) the
+  Worker entry and triggers are as before. The daily route leaves test stays (`presence = 'test'`) out of the team's
+  emails and summary, sends the summary once a day, and never chases money for stays with no total.
+- **Booking (#289, #294):** About you fits a laptop screen; Who sees you shows the person's profile and who sees
+  what; the private link asks for a password first; the stay page shows the team's deal and a full bar once here.
+- **Edit profile (#285, design review only):** one field layout, the eye (`sectionVisibility`) on every tab, your
+  own profile as members see it first.
+
+## v4.160.0 — 2026-11-29 — One calendar for who stays where
+
+Sonia's booking flow and CRM test pass (29 Nov) found two calendars giving different answers to "who is in which
+room". Why: Manage places' calendar (M15 `BookingsCalendar`) reads the room bookings and names each bar after the
+account that **made** the booking (`bookings.user_id`), first name only; a stay added by the team showed the team
+member ("Sonia" in Private Room 5 for another guest's stay), and a second guest sharing a room (two stays on one room
+booking, `20270114000000_stays_shared_beds.sql`) had no bar at all. Bookings draws the stays themselves.
+
+- **M15, behind Stays (`STAYS_ON`)**: Manage places › Rooms has no calendar any more and links to the Bookings
+  calendar; communities without Stays keep it. What stays is fixed: full names, "Booked" / "Waiting for approval"
+  instead of "Confirmed", dates day-first with a 24-hour clock (`fmtBookingRange`), beds and the inventory in number
+  order (1, 2 … 10), the range heading matches the days on screen, Tools & spaces says "booked today" and "Add a tool
+  or space". `bookings` now reads `last_name` with the person.
+- **M20 Bookings calendar** (`CalendarBoard`): bars on lines per bed (a shared room or a request over a booking gets
+  a second line under the room, "Shared"); a bar's name is sticky at the left edge and narrowed to the visible part;
+  the month arrows reset the sideways scroll to the 1st (or today); group and total labels wrap; dorm beds read
+  "Bed 3" under their group.
+- **Test accounts** (`presence = test`) are left out of the Calendar, Arriving & leaving, Work-trade and the tab
+  counts (`admin/test-accounts.ts`), the rule People uses.
+- **Arriving & leaving** (`ComingGoingList`): a name opens the side panel; **Arrived** sets the stay On site (the
+  stage trigger logs who and when); arrivals not marked yet stay listed as "Due"; a leaver whose roommate stays on
+  says so instead of "Free after".
+- Faster: the room bookings and the people are read together, and so are diet and phones.
+
+Decision #137. No migration.
+
+## v4.159.0 — 2026-11-29 — Report a bug, with a picture of the screen
+
+Sonia: "add a report a bug button to the top right dropdown, where a person can choose that it is a feature request;
+can it capture their screen in the moment of clicking, so we see what they mean?" and "maybe it just lands in our
+agents notes? … MyCoNet should remain as simple as possible".
+
+- **Report a bug** in the menu under your name (`AppTopBar`): closes the menu, takes a picture of the visible page
+  with `modern-screenshot` (loaded only on click; scrolled as the person sees it), then opens `ReportDialog`:
+  Something's wrong / Feature request, a text box, the picture with a box to leave it out.
+- **`/api/reports`**: POST saves the report as the person (RLS) and the picture in the private `bug-reports` bucket
+  (service role); PATCH lets an admin mark one done.
+- **Admin › Reports** (`/admin/reports`, a tab beside Questions): New, Bugs, Feature requests, Done; each with the
+  words, who sent it, the page (a link), the browser and the picture (signed link). The bell shows admins how many
+  are new.
+- **Second brain**: when it's on, each report is also a note in `knowledge.reportsFolder` (default
+  `operations/reports`, new key) so agents can pick it up, updated in place when marked done. The note has the words
+  and the page, never the picture or the person's name (a picture can show members' personal data): it links to
+  Admin › Reports.
+- **Migration** `20270117000000_bug_reports.sql`: the `bug_reports` table (send your own; admins read and update) and
+  the private `bug-reports` bucket (admins read; only the server writes).
+
 ## v4.158.1 — 2026-11-29 — One word per idea on every screen
 
 Sonia, 28 Nov 2026: "review the lexicon and make sure each word / term we are using is uniform in all places". From a

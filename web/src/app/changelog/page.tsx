@@ -4,6 +4,36 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.161.2',
+    date: '2026-11-29',
+    title: 'Arrived can be undone, and the on-site numbers explain themselves',
+    items: ['After Arrived in Bookings › Arriving & leaving, Undo shows for a few seconds; later, the stay page\'s More has "Not arrived yet", which puts back the status it had.', 'Arriving & leaving\'s tab counts each person once; someone who comes and goes within the week says so in both lists.', 'People says why the dashboard\'s "On site now" differs from the On site chip (it counts by dates), naming who makes the difference.', 'Beds sort 1, 2 … 10 on Manage places\' Map too, and on a phone the assistant button no longer covers the last leaver, nor the More menu the screen\'s edge.'],
+  },
+  {
+    version: 'v4.161.1',
+    date: '2026-11-29',
+    title: 'Agreements\' filters use the same words as the cards',
+    items: ['On Agreements\' admin page the filters read Proposed and Declined, the same words as each agreement\'s status, and the chosen filter is dark again so you can read it.'],
+  },
+  {
+    version: 'v4.161.0',
+    date: '2026-11-29',
+    title: 'Stays: guests sign their agreements, daily jobs run on their own; Edit profile with an eye on every tab',
+    items: ['Stays (communities that turn it on): Finish booking\'s \\"I agree\\" asks for your full name and a signature drawn with a finger or a mouse; the team sees both on the stay\'s page.', 'Stays: the morning jobs (Ready to arrive, hold reminders and releases, the team\'s summary) run on their own each morning in the community\'s time zone.', 'Stays: booking fits a laptop screen, Who sees you shows your profile as members see it, and the private link asks you to choose a password first; your stay\'s page shows the deal the team wrote and a full progress bar once you\'re here.', 'Edit profile (with the design review): one field layout, nicer boxes, and the eye on every tab; your own profile shows what members see first.'],
+  },
+  {
+    version: 'v4.160.0',
+    date: '2026-11-29',
+    title: 'One calendar for who stays where',
+    items: ['Bookings is the one calendar for who stays where; Manage places is for the rooms, beds, tools and spaces.', 'A shared room shows both guests, each on their own line, and names stay in view when you scroll.', 'The month arrows open each month on its 1st; test accounts no longer show in Bookings.', 'Arriving & leaving has an Arrived button, and a name opens the person\'s side panel.'],
+  },
+  {
+    version: 'v4.159.0',
+    date: '2026-11-29',
+    title: 'Report a bug, with a picture of the screen',
+    items: ['"Report a bug" in the menu under your name: say what went wrong, or ask for a feature, and a picture of your screen goes with it so the team sees what you mean. You see the picture first and can leave it out.', 'Admins find them in Admin › Reports, with a line in the bell while one is new.'],
+  },
+  {
     version: 'v4.158.1',
     date: '2026-11-29',
     title: 'One word per idea on every screen',
