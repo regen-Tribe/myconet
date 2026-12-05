@@ -4,6 +4,36 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.166.5',
+    date: '2026-12-05',
+    title: 'Sign-in always lands on the portal, and the server\'s own calls stay with the server',
+    items: ['After signing in you always land on a page of the portal, and the portal now tells browsers not to show it inside another site.'],
+  },
+  {
+    version: 'v4.166.4',
+    date: '2026-12-05',
+    title: 'Your stay shows what\'s still to pay, and its tag is never cut',
+    items: ['The Your stay button in the menu shows its whole tag: when it doesn\'t fit beside the dates it goes on a second line.', 'If you booked a stay and something is still to pay, the button turns green and says "Pay the rest" with the amount.'],
+  },
+  {
+    version: 'v4.166.3',
+    date: '2026-12-05',
+    title: 'My dashboard shows a running event as "Happening now", and the next one after it',
+    items: ['While an event is running, My dashboard says "Happening now" and when it ends, instead of "Next event" with the day it started.', 'The next event shows again after a long event ends. Before, the card could disappear for the rest of the day.'],
+  },
+  {
+    version: 'v4.166.2',
+    date: '2026-12-04',
+    title: 'A guest who booked a stay signs up without typing their name and email again',
+    items: ['If you opened your stay\'s private link, the portal\'s Sign up and Sign in already have your name and email, and Sign up makes your account straight away (no email to wait for).', 'Someone who set their password another way no longer sees "Choose a password" on their stay.'],
+  },
+  {
+    version: 'v4.166.1',
+    date: '2026-12-04',
+    title: 'People\'s side panel shows log times in the community\'s time zone',
+    items: ['In People, the side panel\'s log shows the same times as the stay page (the community\'s time zone, not your device\'s).', 'People\'s cards on a phone show phone numbers grouped, like the grid and the stay page.'],
+  },
+  {
     version: 'v4.166.0',
     date: '2026-12-04',
     title: 'Joining asks who sees you, then you confirm',
