@@ -5,6 +5,57 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.168.7 — 2026-12-06 — Old look cleanup, part 8: the shared shell, and the old look's switches
+
+Sonia (6 Dec): v4 + design review is the only look (Protopia's cleanup plan, item 8, the last of the old-look
+releases). Both communities run `"design": "v4"` with `"designReview": true`, so nothing changes on screen.
+
+- **One menu**: the old sidebar `AppSideNav.tsx` (and its lists `CLUBHOUSE` / `MEMBER_MODULES` in `core/lib/nav.ts`)
+  is deleted; `AppShell` always shows the v4 menu and phone tab bar. The address redirects in `next.config.ts` are the
+  v4 ones for everyone (`/blueprint` → `/about`, `/stays`, `/bookings`, `/resources` and `/accommodation` → `/amenities`).
+- **The shell and shared parts** (`core/components/shell/*`, `core/components/v4/*`, `SpaceTabs.tsx`) and **`core/lib`**
+  (`nav.ts`, `menu-server.ts`, `join-path.ts`, `circles.ts`, `module-label.ts`): every `DESIGN`, `DESIGN_REVIEW` and
+  `rv()` choice takes the review's side.
+- **Pages in `app/`**: `layout.tsx` (always `data-design="v4" data-review`), sign in, sign up, reset password, the
+  auth callback, Join, About, Edit profile, Calendar and `/design`.
+- **`DESIGN` and `DESIGN_REVIEW` are gone** from `core/lib/instance.ts`. `scripts/instance.mjs` no longer reads
+  `"design"` and `"designReview"` from `instance/config.jsonc` (a community may leave them in; they do nothing), and
+  the switches that needed them (`joinAtOnce`, `memberTiers`, `nextStepMine`, `hostingQuestions`,
+  `sectionVisibility`) no longer check for them.
+- **Join**: the old multi-view page `m05-join/JoinClient.tsx` (about 640 lines: guest journey, role roadmap, buddy
+  step) is deleted; it hadn't been shown since the design review. `/join` no longer loads buddies, contributions or
+  own projects it never showed. The module README describes the flow as it is.
+- **Docs**: `DESIGN-SYSTEM.md` (the design review is the only look), `design/decisions.md` (a new entry replaces #9
+  and #18), `instance.example/config.jsonc` (no `"design"` / `"designReview"`), `core/README.md`.
+
+The CSS still scopes its rules under `html[data-design="v4"]` and `html[data-review]`; the layout always sets both, so
+they apply everywhere. Made with the cleanup codemod and read through. No migration.
+
+## v4.168.6 — 2026-12-06 — Old look cleanup, part 7: Operations
+
+Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 7, the
+biggest: 100 switches). Both communities run `"design": "v4"` with `"designReview": true`, so nothing changes on screen.
+
+- **M07 Operations** (`OpsClient.tsx`, `ProjectDetailClient.tsx`, `TaskModal.tsx`, `CalendarPicker.tsx`,
+  `DraftSwipe.tsx`, `Priority.tsx`): every `DESIGN`, `DESIGN_REVIEW`/`RV` and `rv()` choice now takes the review's side;
+  the old board, columns, cards, filters and the old styles passed to `rv()` are gone. The task window's fields use the
+  `v4-input pj5-field` class directly.
+
+Made with the cleanup codemod (which now also folds `rv()`) and read through. No migration. About 910 lines removed.
+Splitting `OpsClient.tsx` and `BlueprintClient.tsx` comes after the shared shell (cleanup plan).
+
+## v4.168.5 — 2026-12-06 — Old look cleanup, part 3b: Circles
+
+Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 3, its
+m17-org half, after Protopia's Roles & guides reached core in v4.168.0). Both communities run `"design": "v4"` with
+`"designReview": true`, so nothing changes on screen.
+
+- **M17 Circles** (`OrgChartClient.tsx`, `CirclesV4.tsx`, `UnitEditModal.tsx`, `app/circles/page.tsx`): the old org
+  chart page, the pre-review heads and notes are gone; the review's wording for visitors ("Guides open once you've
+  joined…", "Meeting notes open when you join…") is always on.
+
+Made with the cleanup codemod and read through. No migration. About 290 lines removed.
+
 ## v4.168.4 — 2026-12-06 — Stays: fixes from the end-to-end test
 
 Sonia, 6 Dec ("Yes, fix them"), after the end-to-end test of the stay journey (Protopia, 4–6 Dec):

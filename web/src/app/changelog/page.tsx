@@ -4,6 +4,24 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.168.7',
+    date: '2026-12-06',
+    title: 'Old look cleanup, part 8: the shared shell, and the old look\'s switches',
+    items: ['Behind the scenes: the menu, top bar, sign-in pages, Join and the shared parts keep only the current look, and the switch for the old look is gone. Nothing changes on screen.'],
+  },
+  {
+    version: 'v4.168.6',
+    date: '2026-12-06',
+    title: 'Old look cleanup, part 7: Operations',
+    items: ['Behind the scenes: Operations (the board, a task\'s page and the task window) keeps only the current look. Nothing changes on screen.'],
+  },
+  {
+    version: 'v4.168.5',
+    date: '2026-12-06',
+    title: 'Old look cleanup, part 3b: Circles',
+    items: ['Behind the scenes: the Circles pages keep only the current look. Nothing changes on screen.'],
+  },
+  {
     version: 'v4.168.4',
     date: '2026-12-06',
     title: 'Stays: fixes from the end-to-end test',
