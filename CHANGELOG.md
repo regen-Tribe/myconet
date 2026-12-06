@@ -5,6 +5,73 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.168.5 — 2026-12-06 — Old look cleanup, part 3b: Circles
+
+Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 3, its
+m17-org half, after Protopia's Roles & guides reached core in v4.168.0). Both communities run `"design": "v4"` with
+`"designReview": true`, so nothing changes on screen.
+
+- **M17 Circles** (`OrgChartClient.tsx`, `CirclesV4.tsx`, `UnitEditModal.tsx`, `app/circles/page.tsx`): the old org
+  chart page, the pre-review heads and notes are gone; the review's wording for visitors ("Guides open once you've
+  joined…", "Meeting notes open when you join…") is always on.
+
+Made with the cleanup codemod and read through. No migration. About 290 lines removed.
+
+## v4.168.4 — 2026-12-06 — Stays: fixes from the end-to-end test
+
+Sonia, 6 Dec ("Yes, fix them"), after the end-to-end test of the stay journey (Protopia, 4–6 Dec):
+
+- **Private links piled up**: `GET /stay/me` made a new private link each time a page with the Your stay button loaded
+  it ahead of a click (Protopia: 332 links in 8 days, 297 never opened). It now answers a prefetch with nothing
+  (`app/stay/me/route.ts`).
+- **Hold past arrival**: Approve held the room `holdDays` from now, so a stay arriving in 2 days was "held until"
+  (and "deposit by") the day after arrival. The hold now ends on the arrival day at the latest; arriving today, at
+  23:59 that day in the community's time zone (`api/stays/admin/[id]/confirm`, `endOfDay` / `daysBetween` in
+  `lib/show.ts`).
+- **"We'll remind you 3 days before"** showed when arrival was closer than that. Closer, Finish booking says
+  "before you arrive on 7 Dec" (`book/FinishFlow.tsx`).
+- **Paying the rest**: the last screen says "You're coming!" and the guest's email is the new `toGuest.restPaid`
+  ("You're coming! Thank you for paying the rest") instead of "Almost booked". "I paid" for the rest now also works on
+  a stay that is Ready to arrive (its page showed "Pay the rest", the route refused it).
+- **Test stays**: "I paid" on a test account's stay no longer emails the team (`isTestStay`, `admin/test-accounts.ts`;
+  the daily job already left them out).
+- **Your place**: on an agreed stay with work-trade, the card shows the place's price ($390 for 7 nights) and the
+  Work-trade line what the hours take off ($70 off); the Total line still says what they pay
+  (`book/StayStatus.tsx`).
+
+No migration, no new setting.
+
+## v4.168.3 — 2026-12-06 — Old look cleanup, part 6: Members and Meetings
+
+Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 6). Both
+communities run `"design": "v4"` with `"designReview": true`, so nothing changes on screen.
+
+- **M01 Members** (`MembersV4.tsx`, `MemberList.tsx`, `PersonCardV4.tsx`, `DiscoverClient.tsx`, `OffersPage.tsx`,
+  `SeeksPage.tsx`, `app/members/*`, `app/u/[username]/*`): the old and pre-review heads, tabs and cards are gone.
+  `MembersGridV4.tsx` (replaced by `MembersEveryone`, which now holds the `MemberCard` type) is removed. The Members
+  page no longer reads your offers and requests or works out a profile checklist and top matches that only the old
+  page showed; the layout no longer asks who's signed in.
+- **M18 Meetings** (`MeetingsList.tsx`, `MeetingDetail.tsx`, `lib/access.tsx`): the old list, detail parts and tag are
+  gone. Access is unchanged: a visitor or explorer gets the locked page, as with the design review on (the old
+  redirects to Sign in and the Dashboard are gone).
+
+Made with the cleanup codemod (DESIGN = 'v4', DESIGN_REVIEW = true, fold, prune what ESLint reports unused) and read
+through by hand. No migration. About 1,700 lines removed.
+
+## v4.168.2 — 2026-12-06 — Old look cleanup, part 5: Dashboard and Calendar
+
+Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 5). Both
+communities run `"design": "v4"` with `"designReview": true`, so nothing changes on screen.
+
+- **M00 Dashboard** (`DashboardPage.tsx`, `DashboardV4.tsx`): the old dashboard and its 12 queries are gone; the page
+  loads only the Blueprint (the community's name) and the events still to come, and `DashboardV4` loads the rest as
+  before. The review's choices are always on (the "Dashboard" heading, seals, About).
+- **M14 Calendar** (`EventsClient.tsx`, `CalendarViews.tsx`, `EventDetailModal.tsx`): the old and the pre-review v4
+  heads, filters, rows and event window parts are gone; the review's toolbar, cards and Filter are always on.
+
+Done with a codemod that sets `DESIGN = 'v4'` and `DESIGN_REVIEW = true` and folds the branches that can't run
+(kept for the next modules). No migration. About 860 lines removed.
+
 ## v4.168.1 — 2026-12-06 — Old look cleanup, part 4: Bookings and Governance
 
 Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 4). Both
