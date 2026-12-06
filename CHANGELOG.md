@@ -5,6 +5,55 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.168.6 — 2026-12-06 — Old look cleanup, part 7: Operations
+
+Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 7, the
+biggest: 100 switches). Both communities run `"design": "v4"` with `"designReview": true`, so nothing changes on screen.
+
+- **M07 Operations** (`OpsClient.tsx`, `ProjectDetailClient.tsx`, `TaskModal.tsx`, `CalendarPicker.tsx`,
+  `DraftSwipe.tsx`, `Priority.tsx`): every `DESIGN`, `DESIGN_REVIEW`/`RV` and `rv()` choice now takes the review's side;
+  the old board, columns, cards, filters and the old styles passed to `rv()` are gone. The task window's fields use the
+  `v4-input pj5-field` class directly.
+
+Made with the cleanup codemod (which now also folds `rv()`) and read through. No migration. About 910 lines removed.
+Splitting `OpsClient.tsx` and `BlueprintClient.tsx` comes after the shared shell (cleanup plan).
+
+## v4.168.5 — 2026-12-06 — Old look cleanup, part 3b: Circles
+
+Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 3, its
+m17-org half, after Protopia's Roles & guides reached core in v4.168.0). Both communities run `"design": "v4"` with
+`"designReview": true`, so nothing changes on screen.
+
+- **M17 Circles** (`OrgChartClient.tsx`, `CirclesV4.tsx`, `UnitEditModal.tsx`, `app/circles/page.tsx`): the old org
+  chart page, the pre-review heads and notes are gone; the review's wording for visitors ("Guides open once you've
+  joined…", "Meeting notes open when you join…") is always on.
+
+Made with the cleanup codemod and read through. No migration. About 290 lines removed.
+
+## v4.168.4 — 2026-12-06 — Stays: fixes from the end-to-end test
+
+Sonia, 6 Dec ("Yes, fix them"), after the end-to-end test of the stay journey (Protopia, 4–6 Dec):
+
+- **Private links piled up**: `GET /stay/me` made a new private link each time a page with the Your stay button loaded
+  it ahead of a click (Protopia: 332 links in 8 days, 297 never opened). It now answers a prefetch with nothing
+  (`app/stay/me/route.ts`).
+- **Hold past arrival**: Approve held the room `holdDays` from now, so a stay arriving in 2 days was "held until"
+  (and "deposit by") the day after arrival. The hold now ends on the arrival day at the latest; arriving today, at
+  23:59 that day in the community's time zone (`api/stays/admin/[id]/confirm`, `endOfDay` / `daysBetween` in
+  `lib/show.ts`).
+- **"We'll remind you 3 days before"** showed when arrival was closer than that. Closer, Finish booking says
+  "before you arrive on 7 Dec" (`book/FinishFlow.tsx`).
+- **Paying the rest**: the last screen says "You're coming!" and the guest's email is the new `toGuest.restPaid`
+  ("You're coming! Thank you for paying the rest") instead of "Almost booked". "I paid" for the rest now also works on
+  a stay that is Ready to arrive (its page showed "Pay the rest", the route refused it).
+- **Test stays**: "I paid" on a test account's stay no longer emails the team (`isTestStay`, `admin/test-accounts.ts`;
+  the daily job already left them out).
+- **Your place**: on an agreed stay with work-trade, the card shows the place's price ($390 for 7 nights) and the
+  Work-trade line what the hours take off ($70 off); the Total line still says what they pay
+  (`book/StayStatus.tsx`).
+
+No migration, no new setting.
+
 ## v4.168.3 — 2026-12-06 — Old look cleanup, part 6: Members and Meetings
 
 Sonia (6 Dec): v4 + design review is the only look, one module per release (Protopia's cleanup plan, item 6). Both
