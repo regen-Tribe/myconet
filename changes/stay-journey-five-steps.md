@@ -7,7 +7,7 @@ public:
   - The stay's private page shows the same five steps and is named after the step you're on.
 ---
 Sonia (6 Dec): "buttons and visual represenation of the 'stay wiht us' journey for a user - the button was changed but
-i think we need ot work on this more". She picked option C of three (design/decisions.md #153).
+i think we need ot work on this more". She picked option C of three (design/decisions.md #154).
 
 - **Five steps** (`m20-stays/lib/journey.ts › stayPos`, drawn by `m20-stays/StayTrack.tsx`): Request · Confirmed ·
   Booked · Paid · Here, done in ink, the current step green when it's the guest's to do, yellow while the team has it.
