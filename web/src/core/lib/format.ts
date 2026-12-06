@@ -3,7 +3,7 @@ export const AVATAR_COLORS = [
   '#15803d', '#0369a1', '#9333ea',
 ]
 
-/* ─── Dates: one format everywhere (design/decisions.md #154) ──────────────────────────────────────────────
+/* ─── Dates: one format everywhere (design/decisions.md #155) ──────────────────────────────────────────────
  * Day first, short, the English names: "5 Dec", "Fri 5 Dec", "5 Dec 2026" when the year matters, times on the
  * 24-hour clock ("14:30"). Every page and email formats dates with fmtDate (or fmtDateRange), never with
  * toLocaleDateString: the browser's and the server's locale data differ ("Sept" or "Sep", a comma or none), so

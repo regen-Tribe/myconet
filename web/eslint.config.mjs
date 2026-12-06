@@ -20,13 +20,13 @@ const config = [
     },
   },
   {
-    // One date format (design/decisions.md #154): dates and times go through fmtDate / fmtDateRange
+    // One date format (design/decisions.md #155): dates and times go through fmtDate / fmtDateRange
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/core/lib/format.ts'],
     rules: {
       'no-restricted-syntax': ['error', {
         selector: "CallExpression[callee.property.name=/^toLocale(Date|Time)String$/]",
-        message: 'Write dates with fmtDate / fmtDateRange from @/core/lib/format (design/decisions.md #154).',
+        message: 'Write dates with fmtDate / fmtDateRange from @/core/lib/format (design/decisions.md #155).',
       }],
     },
   },

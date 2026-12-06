@@ -6,8 +6,8 @@ public:
   - Times use the 24-hour clock ("14:30"), and a week or a stay reads "5–12 Dec 2026".
   - A deadline no longer shows as the day before for people west of the community.
 ---
-Sonia (6 Dec): one date format everywhere, day first, short, en-GB (Protopia's cleanup plan, item 9; decision #154,
-which Oscar may still object to). Pages mixed "Dec 5" and "5 Dec", "6:00 PM" and "18:00", and the browser and the
+Sonia (6 Dec): one date format everywhere, day first, short, en-GB (Protopia's cleanup plan, item 9; decision #155,
+Oscar: "date is fine"). Pages mixed "Dec 5" and "5 Dec", "6:00 PM" and "18:00", and the browser and the
 server wrote some dates differently ("Sept" or "Sep", a comma or none).
 
 - **`core/lib/format.ts`**: `fmtDate(value, style, { timeZone, yearIfOther, empty })` and `fmtDateRange(from, to)` build
@@ -24,6 +24,9 @@ server wrote some dates differently ("Sept" or "Sep", a comma or none).
   workflow (now on Node 24). `tsconfig.json` allows the test's `.ts` import (`allowImportingTsExtensions`; the project
   never emits).
 - **Lint**: `toLocaleDateString` / `toLocaleTimeString` are an error outside `format.ts`, so the format stays one.
+
+- **`web/next-env.d.ts`** has the line Next.js 16.5 writes on every build (`root-params.d.ts`), so a community's
+  `npm run deploy` no longer stops on "uncommitted changes" after its first build (Oscar's heads-up, 6 Dec).
 
 No migration. The meeting names' "17.11.2026" (`dottedDate`) and the dates computed for the meeting agent stay as
 they are: they're names and data, not dates on a screen.
