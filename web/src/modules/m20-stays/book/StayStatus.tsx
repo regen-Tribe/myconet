@@ -121,7 +121,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
 
   // Agreed, with work-trade: the place's own price, and what the hours take off on the Work-trade line; the Total line
   // says what they pay (Sonia, 6 Dec: "Your place $320" was the total after work-trade, not the place's price)
-  const placePrice = s.total_amount !== null && est && (est.workTrade || est.hoursOff) ? est.base.total : null
+  const placePrice = s.total_amount !== null && est && (est.workTrade || est.hoursOff) ? Math.round(est.base.total) : null
   const hoursOff = est && placePrice !== null ? Math.max(0, Math.round(est.base.total - est.total)) : 0
   const tradeNote = placePrice === null ? ''
     : est!.workTrade?.dorm ? ` · the dorm bed for your hours, food ${money(est!.workTrade.perDay, s.currency)} a day`
