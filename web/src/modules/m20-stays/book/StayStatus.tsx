@@ -57,7 +57,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
   // deal is the answer, not the list-price estimate
   const dealOnly = s.total_amount === null && !!s.deal_note?.trim()
   // With 20+ hours a week: the dorm bed for the hours, food a day (lib/work-trade.ts)
-  const est = stayPrice(room, book.rooms, adults, s.check_in, s.check_out, s.hours_per_week)
+  const est = stayPrice(room, book.rooms, adults, s.check_in, s.check_out, s.hours_per_week, { guestType: v.guestType })
   const nights = s.check_in && s.check_out ? Math.round((Date.parse(`${s.check_out}T00:00Z`) - Date.parse(`${s.check_in}T00:00Z`)) / 86400000) : 0
   const nightsWord = `${nights} ${nights === 1 ? 'night' : 'nights'}`
 
@@ -121,7 +121,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
 
   // Agreed, with work-trade: the place's own price, and what the hours take off on the Work-trade line; the Total line
   // says what they pay (Sonia, 6 Dec: "Your place $320" was the total after work-trade, not the place's price)
-  const placePrice = s.total_amount !== null && est && (est.workTrade || est.hoursOff) ? Math.round(est.base.total) : null
+  const placePrice = s.total_amount !== null && est && !est.apprentice && (est.workTrade || est.hoursOff) ? Math.round(est.base.total) : null
   const hoursOff = est && placePrice !== null ? Math.max(0, Math.round(est.base.total - est.total)) : 0
   const tradeNote = placePrice === null ? ''
     : est!.workTrade?.dorm ? ` · the dorm bed for your hours, food ${money(est!.workTrade.perDay, s.currency)} a day`
@@ -176,7 +176,7 @@ export function StayStatus({ v, book, x, token, viewer = 'visitor', error, cance
           {payRest && <p className="rs-note"><Icon name="alert" size={16} /> {money(x.due, s.currency)} still to pay{x.vat ? ` (${x.vat})` : ''}{x.extras > 0 ? ` (with ${money(x.extras, s.currency)} for ${extrasWord(v.charges)})` : ''}, before you arrive. In the payment&apos;s reference, write your full name ({s.ref} first).</p>}
           <SummaryCard photo={photo} eyebrow={s.nothing_free && !room ? 'What you would like' : 'Your place'}
             title={room ? (s.total_amount !== null || dealOnly ? room.name : chosenLabel(room, book.rooms)) : s.nothing_free ? `Nothing available: ${s.wish ?? ''}` : 'To be agreed'}
-            sub={s.total_amount !== null ? `${money(placePrice ?? s.total_amount, s.currency)} for ${nightsWord}${x.vat ? `, ${x.vat}` : ''}` : dealOnly ? `${nightsWord} · agreed with the team` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : est.hoursOff ? ` (${fmtMoney(Math.round(est.hoursOff.amount))} off for ${est.hoursOff.hours} hours a week)` : ''}${x.vat ? `, ${x.vat}` : ''} · an estimate` : null}
+            sub={s.total_amount !== null ? `${money(placePrice ?? s.total_amount, s.currency)} for ${nightsWord}${x.vat ? `, ${x.vat}` : ''}` : dealOnly ? `${nightsWord} · agreed with the team` : est ? `About ${fmtMoney(Math.round(est.total))} for ${nightsWord}${est.apprentice ? ` (the apprentice price, ${fmtMoney(est.apprentice.perMonth)} a month, food included)` : est.workTrade ? ` (${est.workTrade.dorm ? 'the dorm bed for your hours' : `${fmtMoney(Math.round(est.workTrade.credit))} off for your hours`}, food ${fmtMoney(est.workTrade.perDay)} a day)` : est.hoursOff ? ` (${fmtMoney(Math.round(est.hoursOff.amount))} off for ${est.hoursOff.hours} hours a week)` : ''}${x.vat ? `, ${x.vat}` : ''} · an estimate` : null}
             rows={rows} />
           {(booked || s.stage === 'on_site' || (s.stage === 'confirmed' && x.waiting)) && booker && (
             <div className="rs-extra"><KeepPosted token={token} initial={!!s.answers.keep_posted} /></div>
