@@ -4,6 +4,18 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.168.3',
+    date: '2026-12-06',
+    title: 'Old look cleanup, part 6: Members and Meetings',
+    items: ['Behind the scenes: Members and Meetings keep only the current look, and the Members page asks the database for less. Nothing changes on screen.'],
+  },
+  {
+    version: 'v4.168.2',
+    date: '2026-12-06',
+    title: 'Old look cleanup, part 5: Dashboard and Calendar',
+    items: ['Behind the scenes: the Dashboard and the Calendar keep only the current look, and the Dashboard loads faster (2 database queries instead of 14). Nothing changes on screen.'],
+  },
+  {
     version: 'v4.168.1',
     date: '2026-12-06',
     title: 'Old look cleanup, part 4: Bookings and Governance',
