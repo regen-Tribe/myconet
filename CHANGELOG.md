@@ -5,6 +5,51 @@ change behaviour); major = something communities must act on, with upgrade notes
 A community's history before v4.0.0 is in its own `instance/log.md`. The same notes
 are shown in the app at `/changelog` (`web/src/app/changelog/page.tsx`).
 
+## v4.171.0 — 2026-12-06 — One date format, and shared helpers
+
+Sonia (6 Dec): one date format everywhere, day first, short, en-GB (Protopia's cleanup plan, item 9; decision #155,
+Oscar: "date is fine"). Pages mixed "Dec 5" and "5 Dec", "6:00 PM" and "18:00", and the browser and the
+server wrote some dates differently ("Sept" or "Sep", a comma or none).
+
+- **`core/lib/format.ts`**: `fmtDate(value, style, { timeZone, yearIfOther, empty })` and `fmtDateRange(from, to)` build
+  every date from its parts, so it reads the same on the server and in every browser (no hydration mismatch). A
+  date-only value ("2026-12-05") is that calendar day wherever the code runs. Styles: `day` "5 Dec", `weekday`
+  "Fri 5 Dec", `year` "5 Dec 2026", `long` "Friday 5 December", `monthLongYear` "December 2026", `time` "14:30",
+  `dayTime` "5 Dec, 14:30" and the rest listed in `DateStyle`. Also here now: `plural(n, one, many?)`, `initials(name)`
+  and `esc(text)`, which several modules each had their own copy of.
+- **Every page and email** uses them: about 90 date calls in 50 files (Dashboard, Members, Operations, Calendar,
+  Bookings, Meetings and their emails, Circles, Governance, Agreements, Join, Stays and its emails and agreements,
+  search, the bell, Admin), the local `plural` / `esc` / `initials` copies, and 22 hand-written plurals.
+  `formatDeadline` stays as "5 Dec 2026" or "No deadline".
+- **Tests**: `core/lib/format.test.ts` (`npm test`, Node's own runner, no new dependency), run in CI by the Lint
+  workflow (now on Node 24). `tsconfig.json` allows the test's `.ts` import (`allowImportingTsExtensions`; the project
+  never emits).
+- **Lint**: `toLocaleDateString` / `toLocaleTimeString` are an error outside `format.ts`, so the format stays one.
+
+- **`web/next-env.d.ts`** has the line Next.js 16.5 writes on every build (`root-params.d.ts`), so a community's
+  `npm run deploy` no longer stops on "uncommitted changes" after its first build (Oscar's heads-up, 6 Dec).
+
+No migration. The meeting names' "17.11.2026" (`dottedDate`) and the dates computed for the meeting agent stay as
+they are: they're names and data, not dates on a screen.
+
+## v4.170.1 — 2026-12-06 — Phone fixes: Members' Discover tab, the calendar bar on small phones, no zoom on forms
+
+Sonia: "test for mobile and desktop visual side and vp optimization for mobile screens". A sweep of every page a
+signed-in explorer sees at 320, 375, 768, 1024 and 1280 px found no page that scrolls sideways, and four faults:
+
+- **Members More button** (`m01-network/members-v4.css`): on a view inside More (on a phone also Discover) the button
+  had white text on no fill. `v4-review.css`'s "tabs that aren't on have no fill" rule (`.mbv__tab:not(.on)`) outranked
+  the members rules; they now carry `.mbv` so they win.
+- **Calendar bar at 320–360 px** (`m14-events/calendar-review.css`): the Filter button ran 16 px past the edge; the row's
+  gaps and the view buttons' padding tighten below 361 px.
+- **Fields under 16 px on phones** (`app/v4-mobile.css`): the 16 px rule lost to `v4-review.css`'s inline font-size bridge,
+  so fields with an inline 9–15.5 px size (Change password) stayed at 11–15 px and iOS zoomed on focus. It now uses
+  `:not(#_)` to outrank it.
+- **Shell height** (`app/globals.css`): the app frame and the old drawer use `100dvh` after `100vh`, so the frame matches
+  the visible screen while a phone browser's bars are showing.
+
+No migration.
+
 ## v4.170.0 — 2026-12-06 — Your stay shows five steps, and its to-do is your next step; Stays: apply to the apprentice program from the booking form
 
 **Your stay shows five steps, and its to-do is your next step.** Sonia (6 Dec): "buttons and visual represenation of the 'stay wiht us' journey for a user - the button was changed but

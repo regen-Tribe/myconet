@@ -4,6 +4,18 @@ import Link from 'next/link'
 // ENTRIES is written by the release (web/scripts/release.mjs) from the notes in changes/: don't add to it in a change.
 const ENTRIES = [
   {
+    version: 'v4.171.0',
+    date: '2026-12-06',
+    title: 'One date format, and shared helpers',
+    items: ['Dates read the same on every page and in emails, day first: "5 Dec", "Fri 5 Dec", "5 Dec 2026" when the year matters.', 'Times use the 24-hour clock ("14:30"), and a week or a stay reads "5–12 Dec 2026".', 'A deadline no longer shows as the day before for people west of the community.'],
+  },
+  {
+    version: 'v4.170.1',
+    date: '2026-12-06',
+    title: 'Phone fixes: Members\' Discover tab, the calendar bar on small phones, no zoom on forms',
+    items: ['On a phone, Members\' Discover tab (and My offers, My requests, My profile) shows clearly as the view you\'re on.', 'On the smallest phones the calendar\'s Filter button fits on the screen again.', 'Tapping a field in Change password and older forms no longer zooms the page on an iPhone.'],
+  },
+  {
     version: 'v4.170.0',
     date: '2026-12-06',
     title: 'Your stay shows five steps, and its to-do is your next step; Stays: apply to the apprentice program from the booking form',
