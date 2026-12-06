@@ -17,7 +17,7 @@ import './menu-review.css'
  * The v4 menu (Sonia, 19–20 Nov; design/redesign-prototype/app.js › navHTML), used when the community
  * sets "design": "v4". Full height, like the prototype: the community's letter mark and name on top, the
  * next step, You / Community / Working together / Admin, and you at the foot. Collapsed, it becomes a
- * slim rail of icons (names on hover) instead of disappearing. Today's AppSideNav stays for everyone else.
+ * slim rail of icons (names on hover) instead of disappearing.
  *
  * Arrows mean "go somewhere" only on the next-step card. The open/slim switch is a sidebar icon (top right
  * when open, at the foot of the rail), and the rail's next step is a green flag, so no two arrows sit side

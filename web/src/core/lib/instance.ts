@@ -20,10 +20,10 @@ export const JOIN_AT_ONCE = process.env.NEXT_PUBLIC_JOIN_AT_ONCE === '1'
  *  (a stay covers today), Extended community (joined, or stayed before), Guest (a stay coming), Explorer. Visitors,
  *  explorers and guests see two numbers (people on site now, members); members see who is on site, hidden people
  *  by name. A community turns it on with "tiers": true and `community_settings.member_tiers` in its database
- *  (supabase/migrations/20270108000000_member_tiers.sql; core/lib/tiers.ts). Built on the design review's look. */
+ *  (supabase/migrations/20270108000000_member_tiers.sql; core/lib/tiers.ts). */
 export const MEMBER_TIERS = process.env.NEXT_PUBLIC_MEMBER_TIERS === '1'
 
-/** The next step shows only what's really yours ("nextStepMine": true; needs the design review): a person waiting on
+/** The next step shows only what's really yours ("nextStepMine": true): a person waiting on
  *  you with their name and photo, a review of the stay you just left, your late tasks, a task due today or tomorrow, a
  *  profile under 60%; else no card, and the card is one line of title and one of detail (design/decisions.md #134).
  *  Without it the next step is as before: drafts to decide, votes, "Find a task to help on". Protopia first (Sonia,
@@ -48,7 +48,7 @@ export const FRAMEWORK_CREDIT = 'MyCoNet · Regenerative Neighborhood Framework 
  *  the same answers. Protopia tries it first (Sonia, 28 Nov 2026). */
 export const HOSTING_QUESTIONS = process.env.NEXT_PUBLIC_HOSTING_QUESTIONS === '1'
 
-/** Each person chooses who sees each section of their profile ("sectionVisibility": true; needs the design review):
+/** Each person chooses who sees each section of their profile ("sectionVisibility": true):
  *  an eye on every Edit profile tab, Anyone · Members · On site with me · Only me. Other people's bios are then read
  *  only through `profile_sections()` (core/lib/public-profile.ts › loadBios). The database's switch is
  *  community_settings.section_visibility (20270111000000_profile_visibility.sql). Protopia first (Sonia, 28 Nov 2026). */

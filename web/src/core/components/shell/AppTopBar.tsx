@@ -68,7 +68,6 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
   const [avatarUrl, setAvatarUrl] = useState<string | null>(me?.avatar ?? null)
   const [username, setUsername] = useState<string | null>(me?.username ?? null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [isDark, setIsDark] = useState(false)
   // Report a bug: the picture of the screen taken when it was clicked (undefined = the dialog is closed)
   const [report, setReport] = useState<{ screenshot: string | null } | undefined>(undefined)
   const [capturing, setCapturing] = useState(false)
@@ -76,12 +75,6 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
   const headerRef = useRef<HTMLElement>(null)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const { pct: profilePct, setPct: setProfilePct } = useProfileCompletion()
-
-  useEffect(() => {
-    const stored = localStorage.getItem('theme')
-    const dark = stored === 'dark' || (!stored && document.documentElement.getAttribute('data-theme') === 'dark')
-    setIsDark(dark)
-  }, [])
 
   useEffect(() => {
     const supabase = createClient()
@@ -174,13 +167,6 @@ export default function AppTopBar({ onMobileNavToggle, mobileNavOpen, onDesktopN
     const inner = section && pathname !== section.href || (typeof window !== 'undefined' && window.location.search.length > 1)
     // A section page with filters comes back with them (core/lib/section-return)
     router.push(inner && section ? sectionUrl(section.href) : '/dashboard')
-  }
-
-  function toggleTheme() {
-    const next = isDark ? 'light' : 'dark'
-    document.documentElement.setAttribute('data-theme', next)
-    localStorage.setItem('theme', next)
-    setIsDark(!isDark)
   }
 
   async function signOut() {

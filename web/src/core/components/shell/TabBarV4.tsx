@@ -19,16 +19,9 @@ export default function TabBarV4({ newcomer, menuOpen, onMenu, signedIn = true }
   const current = tabs.find(t => isMenuActive(t.href, pathname))
   const here = current ? null : all.find(i => isMenuActive(i.href, pathname))
   const short = (name: string) => (name.startsWith('About ') ? 'About' : name === 'My dashboard' ? 'Dashboard' : name)
-
-  const cell = (on: boolean): React.CSSProperties => ({
-    flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '7px 2px 6px',
-    background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'none', fontFamily: 'inherit',
-    color: on ? 'var(--ink)' : 'var(--ink-3)', fontSize: 11, fontWeight: on ? 700 : 500,
-  })
   // Design review (decision #85): the look lives in menu-review.css; the page you're on gets a soft pill behind its icon
   const look = (on: boolean) => ({ className: `v4-tab${on ? ' v4-tab--on' : ''}` })
   const icon = (name: React.ComponentProps<typeof Icon>['name']) => <span className="v4-tab__ic"><Icon name={name} size={22} /></span>
-  const label: React.CSSProperties = { maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
 
   return (
     <nav className="v4-tabbar" aria-label="Main pages">

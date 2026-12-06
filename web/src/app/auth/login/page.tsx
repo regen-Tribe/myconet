@@ -1,21 +1,14 @@
 'use client'
-import { Icon, InlineIcon, type IconName } from '@/core/components/v4'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/core/lib/supabase/client'
 import { usePathname, useRouter } from 'next/navigation'
-import { COMMUNITY_DESCRIPTION, COMMUNITY_NAME, JOIN_AT_ONCE } from '@/core/lib/instance'
-import { useBranding } from '@/core/components/BrandingProvider'
+import { COMMUNITY_NAME, JOIN_AT_ONCE } from '@/core/lib/instance'
 import { AuthField, AuthFrame, AuthHead, AuthNotice } from '../AuthReview'
 import { knownGuest } from '@/modules/m20-stays/lib/known-guest'
 
 type Mode = 'login' | 'register' | 'forgot'
 
-// Design review: one description of the community, set once in instance config ("description")
-const ABOUT = COMMUNITY_DESCRIPTION ? COMMUNITY_DESCRIPTION : null
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
-
 export default function AuthPage() {
-  const { logo_url } = useBranding()
   // Design review: /auth/signup opens Create account here (#65); without it /auth/signup still redirects to sign in
   const pathname = usePathname()
   const [mode, setMode] = useState<Mode>(pathname === '/auth/signup' ? 'register' : 'login')
@@ -143,28 +136,6 @@ export default function AuthPage() {
     }
     setForgotLoading(false)
   }
-
-  const inpClassic: React.CSSProperties = {
-    width: '100%', padding: '11px 14px', borderRadius: 10, fontSize: 14,
-    border: '1px solid var(--rule)', background: 'var(--bg-2)',
-    color: 'var(--ink)', outline: 'none', boxSizing: 'border-box',
-    fontFamily: 'inherit', transition: 'border-color 120ms',
-  }
-  const btnClassic: React.CSSProperties = {
-    width: '100%', padding: '12px', borderRadius: 10, fontSize: 14, fontWeight: 600,
-    background: 'var(--ink)', color: 'var(--bg)', border: 'none', cursor: 'pointer',
-    transition: 'opacity 120ms',
-  }
-  // The v4 look: the shared field and the black pill button (DESIGN-SYSTEM.md › v4)
-  const V4 = true
-  const inp: React.CSSProperties = V4
-    ? { width: '100%', boxSizing: 'border-box', fontSize: 15, color: 'var(--ink)', background: 'var(--surface)', border: 0, boxShadow: 'inset 0 0 0 1px var(--rule)', borderRadius: 14, padding: '13px 14px', outline: 'none', fontFamily: 'inherit' }
-    : inpClassic
-  const btn: React.CSSProperties = V4
-    ? { width: '100%', height: 48, borderRadius: 999, border: 'none', background: 'var(--ink)', color: '#fff', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }
-    : btnClassic
-  const lbl: React.CSSProperties = { display: 'block', fontSize: 12.5, fontWeight: 600, color: 'var(--ink-2)', marginBottom: 6 }
-  const linkBtn: React.CSSProperties = { fontSize: 'inherit', fontWeight: 600, color: 'var(--accent-color)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, textDecoration: 'underline' }
 
   // Design review (#65–#68): one job per page in a white card, the community's sentence under it, no feature
   // lists or side panel. Same state, handlers and messages as below; only the look and a few words differ.
