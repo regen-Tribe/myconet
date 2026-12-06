@@ -8,6 +8,7 @@ import { loadProfileCompletion, missingLine } from './profile-completion'
 // Protopia core exception (instance/LOCAL-CHANGES.md, behind "stays"): the count of stay requests beside People
 import { loadStaysToReview } from '@/modules/m20-stays/lib/review-count'
 import { STAY_SETTINGS } from '@/modules/m20-stays/lib/config'
+import { plural } from '@/core/lib/format'
 
 /**
  * What the v4 menu shows for one person: the green next step on top and the
@@ -42,7 +43,6 @@ export interface MenuState {
   me?: { name: string; avatar: string | null; username: string | null; tier?: string | null } | null
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 export async function loadMenuState(supabase: SupabaseClient, userId: string | null, role: string): Promise<MenuState> {
   const counts = { tasks: 0, applications: 0, bookings: 0, people: 0 }
