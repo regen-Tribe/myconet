@@ -13,7 +13,7 @@ import AssistantChat from '@/modules/assistant/AssistantChat'
 import FocusShell from '@/core/components/shell/FocusShell'
 import StaysShell from '@/modules/m20-stays/book/StaysShell'
 import { STAYS_ON } from '@/modules/m20-stays/lib/config'
-import { DESIGN_REVIEW, JOIN_AT_ONCE } from '@/core/lib/instance'
+import { JOIN_AT_ONCE } from '@/core/lib/instance'
 import { isJoiningOrAbove } from '@/core/lib/roles'
 
 /** `menu` is set only for the v4 look (layout.tsx): the v4 menu and phone tab bar replace AppSideNav. */
@@ -63,7 +63,7 @@ export default function AppShell({ children, role, isLoggedIn = false, menu = nu
 
   // Start joining is one focused flow (Sonia, 24 Nov: "isolate more while providing links to read more"): no menu,
   // tab bar or assistant around it, only the community's mark and a way out
-  if (DESIGN_REVIEW && pathname === '/join') {
+  if (pathname === '/join') {
     // Joined, or every join step done (the application is sent): "Back to Dashboard" instead of "Continue later"
     const done = isLoggedIn && (isJoiningOrAbove(role) || (!!menu?.progress?.length && menu.progress.every(p => p.done)))
     return <FocusShell isLoggedIn={isLoggedIn} joined={done}>{children}</FocusShell>

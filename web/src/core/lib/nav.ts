@@ -1,5 +1,4 @@
 import { moduleOn } from './modules'
-import { DESIGN_REVIEW } from './instance'
 
 /** The Stays module is on (modules/m20-stays/lib/config.ts reads the same setting) */
 const STAYS_ON = !!process.env.NEXT_PUBLIC_STAY_REQUESTS
@@ -64,7 +63,7 @@ export function menuGroups(communityName: string): MenuGroup[] {
   return [
     { label: 'You', items: [
       // Design review (decision #83): "Dashboard", without "My"
-      { key: 'dashboard', name: DESIGN_REVIEW ? 'Dashboard' : 'My dashboard', href: '/dashboard', icon: 'home' },
+      { key: 'dashboard', name: 'Dashboard', href: '/dashboard', icon: 'home' },
     ] },
     { label: 'Community', line: 'Who we are and what’s here', items: [
       { key: 'about', name: `About ${communityName}`, href: '/about', icon: 'book' },
@@ -78,7 +77,7 @@ export function menuGroups(communityName: string): MenuGroup[] {
     { label: 'Working together', line: 'How we plan, agree and decide', items: [
       { key: 'operations', name: 'Operations', href: '/operations', icon: 'board' },
       // Parked in the design review (Sonia, 2026-11-22): no agreements yet; /agreements still works
-      ...(DESIGN_REVIEW ? [] : [{ key: 'agreements', name: 'Agreements', href: '/agreements', icon: 'handshake' as const, joiningUp: true }]),
+      ...([]),
       ...(moduleOn('meetings') ? [{ key: 'meetings', name: 'Meetings', href: '/meetings', icon: 'chat' as const, joiningUp: true }] : []),
       { key: 'governance', name: 'Governance', href: '/governance', icon: 'scale' },
     ] },
