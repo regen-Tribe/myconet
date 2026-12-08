@@ -353,6 +353,11 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone, 
   // With 20+ hours a week the hours pay for a dorm bed and food is $20 a day (lib/work-trade.ts)
   const price = chosenKind && placeId ? stayPrice(chosenKind, data.rooms, adults, v.checkIn, v.checkOut, v.contribute ? v.hoursPerWeek : 0) : null
   const estimate = price ? { total: price.total } : null
+  /** What these hours a week take off the stay (0 when nothing, or the place and dates aren't known yet) */
+  const offFor = (h: number) => {
+    const p = chosenKind && placeId ? stayPrice(chosenKind, data.rooms, adults, v.checkIn, v.checkOut, h) : null
+    return p ? Math.max(0, Math.round(p.base.total - p.total)) : 0
+  }
   // What the hours do, in words that add up (the QA pass, 29 Nov: "food included" when food is on top): a dorm bed is
   // only the food; another place is its price less a dorm bed's, plus the food
   const tradeNote = price?.workTrade ? (price.workTrade.dorm
@@ -465,9 +470,11 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone, 
               </div>
               {v.contribute && <>
                 <p className="sb-label">Hours a week</p>
-                <div className="sb-nums">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => (
-                  <button key={h} type="button" className={`sb-num${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} aria-label={`${h} hours a week`} onClick={() => set('hoursPerWeek', h)}><b>{h}</b><small>hours</small></button>
-                ))}</div>
+                <div className="sb-nums">{(v.hoursPerWeek && !HOURS.includes(v.hoursPerWeek) ? [...HOURS, v.hoursPerWeek] : HOURS).map(h => {
+                  // Each button says what those hours take off (Sonia, 8 Dec: the box under the hours went unseen)
+                  const off = offFor(h)
+                  return <button key={h} type="button" className={`sb-num${v.hoursPerWeek === h ? ' on' : ''}`} aria-pressed={v.hoursPerWeek === h} aria-label={`${h} hours a week${off ? `, ${fmtMoney(off)} off` : ''}`} onClick={() => set('hoursPerWeek', h)}><b>{h}</b><small>hours</small>{off > 0 && <em>−{fmtMoney(off)}</em>}</button>
+                })}</div>
                 {(() => {
                   const from = workTradeHours()
                   // The dates come first, so the length is known: the dorm bed only from a month (lib/work-trade.ts)
@@ -479,6 +486,9 @@ export function BookFlow({ data, siteKey, mode = 'new', initial, token, onDone, 
                 })()}
                 {/* Alban, 8 Dec: "display the price and the discount in this page, so people can know the discount that
                     they are getting from contribution". The same stayPrice as Check and send, so the numbers agree */}
+                {price && !v.hoursPerWeek && (
+                  <p className="sb-note sb-price-hint">Your stay is {fmtMoney(Math.round(price.base.total))}{vatSay}. Pick your hours to see what they take off.</p>
+                )}
                 {price && v.hoursPerWeek && price.base.total > price.total && (
                   <ul className="sb-facts sb-price" aria-live="polite">
                     <li><b>{fmtMoney(Math.round(price.total))}</b><small>Your stay, {lengthWords(nights)}, with {v.hoursPerWeek} hours a week{vatSay}</small></li>
