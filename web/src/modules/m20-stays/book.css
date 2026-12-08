@@ -618,5 +618,11 @@
 
 /* The price on the hours step (Alban, 8 Dec): what the stay costs with their hours, what the hours take off, and the
    price without them, updating as they pick the hours */
-.sb-price { margin-top: 12px; }
-.sb-price s { font-size: 15px; color: var(--ink-3); white-space: nowrap; }
+.sb-bill { margin: 14px 0 0; display: grid; gap: 6px; font-size: 14px; }
+.sb-bill div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.sb-bill dt { color: var(--ink-3); }
+.sb-bill dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sb-bill__off { color: var(--green-ink, #2e6b45); }
+.sb-bill__total { border-top: 1px solid var(--rule-soft, rgba(17,19,23,.08)); padding-top: 8px; margin-top: 2px; }
+.sb-bill__total dt { color: var(--ink); }
+.sb-bill__total dd { font-size: 17px; font-weight: 600; }
