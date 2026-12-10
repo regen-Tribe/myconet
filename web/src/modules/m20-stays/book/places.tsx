@@ -221,14 +221,17 @@ function Marks({ k }: { k: KindInfo }) {
   )
 }
 
-/** One line under the cards: what each mark means, only the marks some card has */
+/** One line under the cards: what each mark means, only the marks some card has. The faint sample is a real (faint) icon
+ *  and says what "some" counts (Sonia, 10 Dec: "faint; only some of them? not sure what this means") */
 function MarksKey({ kinds }: { kinds: KindInfo[] }) {
   const used = MARKS.filter(([tag]) => kinds.some(k => shareOf(k, tag) !== 'none'))
   if (!used.length) return null
+  // The faint line only when a card shows a faint mark, with that mark's icon
+  const faint = used.find(([tag]) => kinds.some(k => shareOf(k, tag) === 'some'))
   return (
     <p className="pl-key" aria-hidden="true">
       {used.map(([tag, icon, , word]) => <span key={tag}><span className="pl-mark"><Icon name={icon} size={14} /></span>{word}</span>)}
-      <span><span className="pl-mark pl-mark--some" />Faint: only some of them</span>
+      {faint && <span><span className="pl-mark pl-mark--some"><Icon name={faint[1]} size={14} /></span>Faint: only some places on that card have it</span>}
     </p>
   )
 }
