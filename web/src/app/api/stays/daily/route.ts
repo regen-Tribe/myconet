@@ -32,7 +32,8 @@ import type { StayPaymentRow, StayRow } from '@/modules/m20-stays/lib/types'
  *      arrival; once only (a stay the team moved back with "Not arrived yet" stays where they put it); stays on site
  *      whose departure has passed become Left.
  *   3b. Emails that follow the calendar, each once per stay: two days before arrival the guest gets how to get here
- *      (stays.arrivalGuide); one to three days after they left, a thank you with the review link (stays.reviewUrl); the
+ *      (only with stays.arrivalGuide); one to three days after they left, a thank you with the review link (only with
+ *      stays.reviewUrl), so a community turns each on by setting its link; the
  *      day after an arrival day nobody confirmed, the team is asked whether they came (never for test stays).
  *   4. Forget what is due (stays_forget_due).
  *   5. The morning summary to admins and the hospitality lead, only when something waits (arrivals to confirm too).
@@ -140,16 +141,16 @@ export async function POST(req: NextRequest) {
   // 3b. Guest and team emails that follow the calendar (Sonia, 11 Dec: "all of them"), each once per stay. Only for
   // stays whose day comes after this was added, so no old stay gets one. Three of each a run (a Worker makes about 50
   // outside calls a request); the windows are two or three days wide, so the rest go the next morning
-  // Two days before arrival: getting here and the welcome guide
-  const { data: soon } = await service.from('stays').select('*').in('stage', ['deposit_paid', 'fully_paid', 'arriving']).gte('check_in', addDays(today, 1)).lte('check_in', addDays(today, 2)).limit(20)
+  // Two days before arrival: getting here and the welcome guide (only with stays.arrivalGuide set)
+  const { data: soon } = !STAY_SETTINGS?.arrivalGuide.url ? { data: [] } : await service.from('stays').select('*').in('stage', ['deposit_paid', 'fully_paid', 'arriving']).gte('check_in', addDays(today, 1)).lte('check_in', addDays(today, 2)).limit(20)
   for (const s of (soon ?? []) as StayRow[]) {
     if ((done.before_arrival ?? 0) >= 3) break
     if (await sent(s.id, 'before_arrival')) continue
-    await tellBooker(service, s.id, link => toGuest.beforeArrival(s, STAY_SETTINGS?.arrivalGuide.url ? STAY_SETTINGS.arrivalGuide : null, link), { wait: true })
+    await tellBooker(service, s.id, link => toGuest.beforeArrival(s, STAY_SETTINGS?.arrivalGuide ?? null, link), { wait: true })
     await mark(s.id, 'before_arrival'); count('before_arrival')
   }
-  // A day to three after they left: thank you, and the review link
-  const { data: left } = await service.from('stays').select('*').eq('stage', 'left').gte('check_out', addDays(today, -3)).lt('check_out', today).limit(20)
+  // A day to three after they left: thank you, and the review link (only with stays.reviewUrl set)
+  const { data: left } = !STAY_SETTINGS?.reviewUrl ? { data: [] } : await service.from('stays').select('*').eq('stage', 'left').gte('check_out', addDays(today, -3)).lt('check_out', today).limit(20)
   for (const s of (left ?? []) as StayRow[]) {
     if ((done.after_stay ?? 0) >= 3) break
     if (await sent(s.id, 'after_stay')) continue

@@ -10,10 +10,10 @@ public:
 Sonia (Protopia, 11 Dec), after a list of the emails the portal sends and the ones missing: "all of them".
 
 - **Before arrival** (`toGuest.beforeArrival`, the daily job, once per stay): for a booked stay arriving in one or two
-  days. Links `stays.arrivalGuide` (new setting: `{ "url": "https://…", "title": "your welcome guide" }`); without it,
-  their stay. Says the team will message them about their arrival time.
-- **After the stay** (`toGuest.afterStay`, daily, once): one to three days after a stay moved to Departed; the button is
-  `stays.reviewUrl` when set.
+  days, **only when `stays.arrivalGuide` is set** (new setting: `{ "url": "https://…", "title": "your welcome guide" }`),
+  which it links. Says the team will message them about their arrival time.
+- **After the stay** (`toGuest.afterStay`, daily, once): one to three days after a stay moved to Departed, **only when
+  `stays.reviewUrl` is set**; the button is that link.
 - **Not arrived?** (`toTeamDaily.notArrived`, daily, once, never for test stays): the day after the arrival day of a stay
   still On site, not confirmed.
 - **The team cancelled** (`toGuest.cancelledByTeam`): Cancel on the stay page now asks a second question, "Email <name>
