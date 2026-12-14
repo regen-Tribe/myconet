@@ -2828,6 +2828,50 @@ export type Database = {
           },
         ]
       }
+      stays_deleted: {
+        Row: {
+          contacts: Json | null
+          contacts_purge_after: string | null
+          data: NonNullable<Json>
+          deleted_at: string
+          deleted_by: string | null
+          profile_ids: string[]
+          purge_after: string | null
+          ref: string
+          stay_id: string
+        }
+        Insert: {
+          contacts?: Json | null
+          contacts_purge_after?: string | null
+          data: NonNullable<Json>
+          deleted_at?: string
+          deleted_by?: string | null
+          profile_ids?: string[]
+          purge_after?: string | null
+          ref: string
+          stay_id: string
+        }
+        Update: {
+          contacts?: Json | null
+          contacts_purge_after?: string | null
+          data?: NonNullable<Json>
+          deleted_at?: string
+          deleted_by?: string | null
+          profile_ids?: string[]
+          purge_after?: string | null
+          ref?: string
+          stay_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stays_deleted_deleted_by_fkey"
+            columns: ["deleted_by"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_achievements: {
         Row: {
           achievement_key: string
@@ -3663,6 +3707,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      stay_delete: { Args: { p_stay: string | null }; Returns: undefined }
       stay_payment_check: {
         Args: { p_amount?: number | null; p_payment: string | null }
         Returns: {
@@ -3723,6 +3768,7 @@ export type Database = {
         }[]
       }
       stays_forget_due: { Args: Record<PropertyKey, never>; Returns: Json }
+      stays_hidden_profiles: { Args: Record<PropertyKey, never>; Returns: string[] }
       stays_profile_by_email: {
         Args: { p_email: string | null }
         Returns: {

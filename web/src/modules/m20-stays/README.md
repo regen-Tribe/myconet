@@ -349,6 +349,7 @@ Join applications waiting show at the top of People; Admin › Applications stil
 | `stay_payments` | "I paid" (time, screenshot in the private `stay-payments` bucket), what Wise reported, who checked and when; `source`: the guest's "I paid", `manual` (an admin recorded money received) or `wise-email` (the email reader, later) | admins, the hospitality lead |
 | `stay_charges` | Extra charges on a stay (migration 20270117000000): `food`, `laundry` or `other`, an amount and a note, added and removed in the stay page's **Deal and payment** (food presets from `stays.food.perDay`: a day, a week, the whole stay). Counted in **Still to pay** everywhere (`lib/deal.ts › balanceDue`: the total plus charges, less checked payments): the stay page, Contacts' money and To be paid, the guest's Pay the rest, the balance reminder. Paid through `stay_payments` like the rest; Deposit paid / Fully paid still follow the total alone. Every add and removal is logged (`deal`) | admins write, the hospitality lead reads |
 | `stay_events` | The log of every touch: emails, link opened, stage changes, notes, WhatsApp, calls, payments | admins, the hospitality lead |
+| `stays_deleted` | Stays an admin deleted, each kept whole in one row (the stay, its people, next step, payments, charges, log and room booking; contacts and emergency contacts on their own, forgotten sooner), who deleted it and when | the server only |
 | `stay_agreement_copies` | The last good text of each agreements note (path, text, version, read time), whether it's failing and why, the last email to the team about it | the server only |
 | `stay_settings` | One row: the general managers, the reference prefix (`STAY` → `STAY-4821`, set per community) | admins, the hospitality lead |
 
@@ -369,6 +370,14 @@ stay (`pay_link`, `balance_link`), books the room for the booker on those nights
 (`bookings`, so the calendar shows it taken, and `bookings_no_overlap` refuses a room that's taken), and holds it
 `holdDays` (3) for Finish booking (`hold_until`). A request on its own holds nothing: two open requests for the same
 room and nights are flagged to admins (`lib/overlaps.ts`).
+
+**Deleting** (`public.stay_delete`, admins; the stay page's **More › Delete this stay**; decision #158): for a test, a
+duplicate or a mistake; a guest who isn't coming is Cancelled. The stay moves to `stays_deleted` and leaves the live
+tables, so nothing in the portal has to remember to leave it out. Its bed is freed (a shared room stays booked for the
+others), its private links stop working, its files stay in their private buckets, nobody is emailed. Refused once money
+came in. A guest with no account and no other stay is left out of People's "no stay" list and Roles
+(`stays_hidden_profiles`) until they book again. No undo in the portal: the row in `stays_deleted` can be put back by
+hand. Someone who asks for their data to be erased isn't served by this: remove their row there and their files too.
 
 **References**: made by the database (`private.new_stay_ref`), unique, `<prefix>-<4 digits>` (5 once they run out).
 Guests are asked to write their **full name** in Wise's reference (easy to remember); the code is a bonus. The payments
@@ -399,7 +408,8 @@ email (`stay_people.link_opened_at`).
 
 The database keeps `purge_after` up to date: phone, arrival details and the emergency contact 12 months after the
 stay ends (or is cancelled); a declined request 6 months after it was declined. `private.stays_forget()` deletes
-what is due; nothing runs it yet (the daily jobs are step 7).
+what is due (the daily job runs it). A deleted stay (`stays_deleted`) keeps the same dates; one still open when it was
+deleted counts its 12 months from that day.
 
 ## Second brain
 
@@ -409,5 +419,6 @@ may go there later is counts and lessons with no names (step 8).
 ## Testing the rules
 
 ```
+supabase/tests/run.sh stay-delete-boundary.sql
 supabase/tests/run.sh stays-boundary.sql     # a throwaway Postgres 17 on 127.0.0.1 (PGPORT, default 54329)
 ```
