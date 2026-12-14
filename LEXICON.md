@@ -236,7 +236,7 @@ they sent is **You asked to stay <dates>** until the team answers, and they can 
 | See a whole list | **See all {things} →** |
 | Add something | **+ Add {thing}** (exceptions: "+ Suggest a task", "+ New proposal") |
 | Save | **Save**, **Save & continue →**, **Save as draft**. "Done" is a status, never a button |
-| Take away | **Remove** = out of a list; **Delete** = gone for good; **Archive** = hidden but kept |
+| Take away | **Remove** = out of a list; **Delete** = gone for good (a deleted stay is gone from the portal; the database keeps it, decision #158); **Archive** = hidden but kept |
 | Back out | **Cancel** |
 
 ## For later
